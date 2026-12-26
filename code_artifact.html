@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مُنظّمي — الدوام والجامعة والفاينلز</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Arabic"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef8f6',
+              100: '#d4eee9',
+              200: '#acddd4',
+              300: '#7bc4b8',
+              400: '#4ea79a',
+              500: '#2f8a7d',
+              600: '#246f65',
+              700: '#205952',
+              800: '#1d4843',
+              900: '#1b3c39',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .nav-btn.active {
+      background-color: #2f8a7d;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(47, 138, 125, 0.25);
+    }
+    .dark .nav-btn.active {
+      background-color: #3ca395;
+      color: #0b1615;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.45); border-radius: 9999px; }
+    .dark ::-webkit-scrollbar-thumb { background: rgba(71, 85, 105, 0.7); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200">
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Sidebar (Desktop) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-white dark:bg-slate-900 border-l border-slate-200/80 dark:border-slate-800 p-5 sticky top-0 h-screen">
+      <div class="flex items-center gap-3 mb-7">
+        <div class="w-10 h-10 rounded-xl bg-brand-500 text-white flex items-center justify-center shadow-md shadow-brand-500/20">
+          <i data-lucide="calendar-sync" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg font-bold tracking-tight leading-tight">مُنظّمي</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">الوظيفة • الجامعة • الفاينلز</p>
+        </div>
+      </div>
+
+      <nav class="space-y-1.5 flex-1">
+        <button data-view="today" class="nav-btn active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+          <i data-lucide="sun" class="w-4 h-4"></i>
+          <span>اليوم</span>
+        </button>
+        <button data-view="schedule" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+          <span>التقويم الشامل</span>
+        </button>
+        <button data-view="uni" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+          <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+          <span>الجامعة والفاينلز</span>
+        </button>
+        <button data-view="tasks" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+          <i data-lucide="list-todo" class="w-4 h-4"></i>
+          <span>الأشغال والمهام</span>
+          <span id="sidebar-pending-badge" class="mr-auto text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 tabular-nums">0</span>
+        </button>
+        <button data-view="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+          <span>الإعدادات</span>
+        </button>
+      </nav>
+
+      <!-- Mini User Card -->
+      <div class="pt-4 mt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p id="sidebar-user-name" class="text-sm font-semibold truncate">أهلاً بك</p>
+            <p id="sidebar-user-role" class="text-xs text-slate-500 dark:text-slate-400 truncate">دوام 24س + جامعة</p>
+          </div>
+          <button id="theme-toggle-desktop" title="تبديل المظهر" class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          </button>
+        </div>
+        <p class="text-[11px] text-slate-400 dark:text-slate-500 leading-relaxed">
+          بياناتك تُحفظ محلياً في متصفحك.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-0">
+      <!-- Top Bar (Mobile + Tablet) -->
+      <header class="lg:hidden sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200/80 dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-brand-500 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="calendar-sync" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-base font-bold leading-tight truncate">مُنظّمي</h1>
+            <p id="mobile-date-label" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle-mobile" title="تبديل المظهر" class="w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300">
+            <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+            <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          </button>
+          <button id="mobile-add-btn" class="px-3 py-2 rounded-lg bg-brand-500 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            <span>مهمة</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Container -->
+      <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- VIEW 1: TODAY -->
+        <section id="view-today" class="view-section fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <p id="today-date-full" class="text-xs sm:text-sm font-medium text-brand-600 dark:text-brand-300 mb-1"></p>
+              <h2 id="today-greeting" class="text-2xl sm:text-3xl font-bold tracking-tight">أهلاً بك</h2>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm flex items-center gap-2.5">
+                <i data-lucide="clock" class="w-4 h-4 text-brand-500"></i>
+                <span id="live-clock" class="text-base sm:text-lg font-bold tabular-nums">--:--</span>
+              </div>
+              <button id="hero-add-task-btn" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold shadow-sm shadow-brand-500/20 transition-colors">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>إضافة مهمة</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Rotating Job Shift Live Banner -->
+          <div id="today-shift-card" class="bg-gradient-to-l from-brand-600 to-brand-800 dark:from-brand-700 dark:to-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md relative overflow-hidden">
+            <div class="absolute -left-10 -bottom-10 w-44 h-44 rounded-full bg-white/10 pointer-events-none"></div>
+            <div class="relative flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="shift-badge-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-sm">جارٍ الحساب...</span>
+                  <span id="shift-status-text" class="text-xs text-brand-100"></span>
+                </div>
+                <h3 id="shift-time-headline" class="text-xl sm:text-2xl font-bold">دوام 24 ساعة</h3>
+                <p id="shift-note-display" class="text-sm text-brand-100/90"></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button id="edit-today-override-btn" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>تعديل اليوم</span>
+                </button>
+                <button data-goto="schedule" class="px-3.5 py-2 rounded-xl bg-white text-brand-700 hover:bg-brand-50 text-xs sm:text-sm font-semibold transition-colors">
+                  التقويم الشامل
+                </button>
+              </div>
+            </div>
+            <div id="shift-progress-wrap" class="relative mt-5">
+              <div class="flex items-center justify-between text-xs text-brand-100 mb-1.5">
+                <span id="shift-progress-label">تقدم وقت الشفت (6:00 ص → 6:00 ص)</span>
+                <span id="shift-progress-pct" class="tabular-nums font-semibold">0%</span>
+              </div>
+              <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden">
+                <div id="shift-progress-bar" class="h-full bg-white rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Row (3 focused cards — completion % removed per request) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 flex items-center justify-between">
+              <div>
+                <span class="text-xs text-slate-500 dark:text-slate-400">الشفت القادم (الوظيفة)</span>
+                <p id="kpi-next-shift" class="text-lg sm:text-xl font-bold leading-tight mt-1">—</p>
+                <p id="kpi-next-shift-sub" class="text-[11px] text-slate-400 mt-0.5 tabular-nums">البصمة 06:00 ص</p>
+              </div>
+              <span class="w-10 h-10 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-600 dark:text-brand-300 flex items-center justify-center shrink-0">
+                <i data-lucide="fingerprint" class="w-5 h-5"></i>
+              </span>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 flex items-center justify-between">
+              <div>
+                <span class="text-xs text-slate-500 dark:text-slate-400">أقرب مناسبة / تخرج</span>
+                <p id="kpi-next-event" class="text-lg sm:text-xl font-bold leading-tight mt-1 truncate max-w-[190px]">—</p>
+                <p id="kpi-next-event-sub" class="text-[11px] text-amber-600 dark:text-amber-400 mt-0.5">—</p>
+              </div>
+              <span class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-600 dark:text-amber-300 flex items-center justify-center shrink-0">
+                <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+              </span>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 flex items-center justify-between">
+              <div>
+                <span class="text-xs text-slate-500 dark:text-slate-400">أقرب فاينل / اختبار</span>
+                <p id="kpi-next-exam" class="text-lg sm:text-xl font-bold leading-tight mt-1 truncate max-w-[190px]">—</p>
+                <p id="kpi-next-exam-sub" class="text-[11px] text-slate-400 mt-0.5">—</p>
+              </div>
+              <span class="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-900/30 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0">
+                <i data-lucide="book-open-check" class="w-5 h-5"></i>
+              </span>
+            </div>
+          </div>
+
+          <!-- Next 7 days mini rotating strip -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-bold flex items-center gap-2">
+                <i data-lucide="repeat" class="w-4 h-4 text-brand-500"></i>
+                <span>الأيام الـ 7 القادمة (وظيفة + جامعة + مناسبات)</span>
+              </h3>
+              <span id="cycle-summary-chip" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300">يوم دوام + 3 أيام أوف</span>
+            </div>
+            <div id="week-strip" class="grid grid-cols-7 gap-2 overflow-x-auto pb-1"></div>
+          </div>
+
+          <!-- Quick Add + Today Tasks + Upcoming Events -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2 space-y-4">
+              <form id="quick-add-form" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3 flex flex-col sm:flex-row gap-2.5 shadow-sm">
+                <input id="quick-task-title" type="text" placeholder="أضف مهمة أو شغلة سريعة..." class="flex-1 bg-slate-50 dark:bg-slate-800/70 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-500/40 border border-transparent focus:border-brand-500" required />
+                <div class="flex items-center gap-2">
+                  <select id="quick-task-cat" class="bg-slate-50 dark:bg-slate-800/70 rounded-xl px-3 py-2.5 text-xs font-medium outline-none">
+                    <option value="uni">الجامعة / فاينلز</option>
+                    <option value="work">الوظيفة</option>
+                    <option value="errands">مشاوير</option>
+                    <option value="personal">شخصي</option>
+                  </select>
+                  <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition-colors shrink-0">
+                    إضافة
+                  </button>
+                </div>
+              </form>
+
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                  <h3 class="font-bold text-base">مهام اليوم</h3>
+                  <button data-goto="tasks" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">عرض الكل</button>
+                </div>
+                <div id="today-tasks-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+              </div>
+            </div>
+
+            <!-- Right Column: Upcoming Graduation & Finals -->
+            <div class="space-y-4">
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5">
+                <div class="flex items-center justify-between mb-3.5">
+                  <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+                    <span>المناسبات والفاينلز القادمة</span>
+                  </h3>
+                  <button data-goto="uni" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">إدارة</button>
+                </div>
+                <div id="upcoming-events-list" class="space-y-2.5"></div>
+              </div>
+
+              <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5">
+                <h3 class="font-bold text-base mb-3 flex items-center gap-2">
+                  <i data-lucide="book-open" class="w-4 h-4 text-sky-500"></i>
+                  <span>محاضرات اليوم (الجامعة)</span>
+                </h3>
+                <div id="today-uni-list" class="space-y-2"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: UNIFIED MONTHLY CALENDAR -->
+        <section id="view-schedule" class="view-section hidden fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight">التقويم الشامل</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">يجمع دوام الوظيفة المتجدد، دوام الجامعة (الأحد–الخميس)، أيام التخرج، والفاينلز. اضغط على أي يوم لتعديله أو إضافة حدث.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="cal-prev-btn" title="الشهر السابق" class="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+              <span id="cal-month-label" class="min-w-[130px] text-center font-bold text-sm sm:text-base"></span>
+              <button id="cal-next-btn" title="الشهر التالي" class="w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center">
+                <i data-lucide="chevron-left" class="w-4 h-4"></i>
+              </button>
+              <button id="cal-today-btn" class="px-3 py-2 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 text-xs font-semibold hover:bg-brand-100 dark:hover:bg-brand-900/50 transition-colors">
+                اليوم
+              </button>
+            </div>
+          </div>
+
+          <!-- Month Stats -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 text-center">
+              <p class="text-xs text-slate-500 dark:text-slate-400">أيام دوام الوظيفة</p>
+              <p id="month-work-days" class="text-2xl font-bold text-brand-600 dark:text-brand-400 tabular-nums mt-1">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 text-center">
+              <p class="text-xs text-slate-500 dark:text-slate-400">ساعات الوظيفة</p>
+              <p id="month-work-hours" class="text-2xl font-bold text-sky-600 dark:text-sky-400 tabular-nums mt-1">0</p>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 text-center">
+              <p class="text-xs text-slate-500 dark:text-slate-400">مناسبات وفاينلز</p>
+              <p id="month-events-count" class="text-2xl font-bold text-amber-600 dark:text-amber-400 tabular-nums mt-1">0</p>
+            </div>
+          </div>
+
+          <!-- Calendar Card -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-3 sm:p-5 overflow-hidden">
+            <div class="grid grid-cols-7 gap-1 sm:gap-2 mb-2 text-center text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">
+              <div>الأحد</div>
+              <div>الإثنين</div>
+              <div>الثلاثاء</div>
+              <div>الأربعاء</div>
+              <div>الخميس</div>
+              <div>الجمعة</div>
+              <div>السبت</div>
+            </div>
+            <div id="calendar-grid" class="grid grid-cols-7 gap-1 sm:gap-2"></div>
+
+            <!-- Legend -->
+            <div class="flex flex-wrap items-center gap-3 sm:gap-5 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400">
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-brand-500"></span> دوام وظيفة 24س (6:00 ص)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400"></span> يوم تخرج</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-rose-500"></span> اختبار / فاينل</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-sky-500"></span> يوم جامعة (الأحد–الخميس)</span>
+              <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-indigo-500"></span> إجازة / استثناء</span>
+            </div>
+          </div>
+
+          <!-- Cycle Settings Inline Card -->
+          <form id="cycle-config-form" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 space-y-4">
+            <div>
+              <h3 class="font-bold text-base">ضبط دورة دوام الوظيفة المتجددة</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">مضبوطة على نظامك: يوم دوام 24س (البصمة 6:00 ص) + 3 أيام أوف، تبدأ الأحد 27/12 ثم الخميس 31/12 وتتجدد تلقائياً للأبد.</p>
+            </div>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">أول يوم دوام</label>
+                <input id="cycle-anchor-date" type="date" required class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">وقت البصمة</label>
+                <input id="cycle-start-time" type="time" required class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">مدة الشفت (ساعة)</label>
+                <input id="cycle-duration-hours" type="number" min="1" max="48" required class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">أيام الدورة الكاملة (1 دوام + 3 أوف)</label>
+                <input id="cycle-length-days" type="number" min="2" max="14" required class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 text-sm outline-none" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition-colors">
+                تحديث الدورة
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- VIEW 3: UNIVERSITY & FINALS -->
+        <section id="view-uni" class="view-section hidden fade-in space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight">الجامعة والفاينلز وأيام التخرج</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">أضف جدول محاضراتك (الأحد–الخميس) ومواعيد اختبارات الفاينلز، والموقع ينبهك إذا أي اختبار يتقاطع مع شفت الوظيفة.</p>
+            </div>
+            <button id="add-event-btn" class="px-4 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold shadow-sm transition-colors flex items-center gap-1.5 self-start sm:self-auto">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>إضافة فاينل / مناسبة</span>
+            </button>
+          </div>
+
+          <!-- Events (Graduation + Finals) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+              <h3 class="font-bold text-base flex items-center gap-2">
+                <i data-lucide="graduation-cap" class="w-4 h-4 text-amber-500"></i>
+                <span>أيام التخرج والفاينلز والمناسبات</span>
+              </h3>
+              <span id="events-total-label" class="text-xs text-slate-400">0</span>
+            </div>
+            <div id="all-events-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+          </div>
+
+          <!-- University Weekly Classes (Sun - Thu) -->
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="font-bold text-base">جدول محاضرات الجامعة (الأحد – الخميس)</h3>
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">أول ما ترسل لي جدولك أضيف لك كل المحاضرات هنا، وتگدر تضيف أو تعدّل يدوياً بعد.</p>
+              </div>
+              <button id="add-class-btn" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5 self-start sm:self-auto">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>إضافة محاضرة</span>
+              </button>
+            </div>
+            <div id="uni-schedule-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: TASKS & ERRANDS -->
+        <section id="view-tasks" class="view-section hidden fade-in space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <h2 class="text-2xl font-bold tracking-tight">الأشغال والمهام</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">كل مهمة يظهر بجانبها تلقائياً إذا كانت بيوم دوام وظيفة أو أوف.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="clear-completed-btn" class="px-3.5 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/40 hover:text-rose-600 text-xs sm:text-sm font-medium transition-colors flex items-center gap-1.5">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                <span>حذف المكتملة</span>
+              </button>
+              <button id="tasks-add-btn" class="px-4 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>مهمة جديدة</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4">
+            <div class="flex flex-col md:flex-row gap-3">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="filter-search" type="text" placeholder="ابحث عن مهمة..." class="w-full bg-slate-50 dark:bg-slate-800/70 rounded-xl pr-10 pl-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-500/40" />
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <select id="filter-status" class="bg-slate-50 dark:bg-slate-800/70 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium outline-none">
+                  <option value="all">كل الحالات</option>
+                  <option value="pending">قيد التنفيذ</option>
+                  <option value="done">مكتملة</option>
+                </select>
+                <select id="filter-daytype" class="bg-slate-50 dark:bg-slate-800/70 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium outline-none">
+                  <option value="all">كل الأيام</option>
+                  <option value="work">أيام شفت الوظيفة</option>
+                  <option value="off">أيام الأوف</option>
+                </select>
+                <select id="filter-category" class="bg-slate-50 dark:bg-slate-800/70 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-medium outline-none">
+                  <option value="all">كل التصنيفات</option>
+                  <option value="uni">الجامعة / فاينلز</option>
+                  <option value="work">الوظيفة</option>
+                  <option value="errands">مشاوير</option>
+                  <option value="personal">شخصي</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+            <div class="px-5 py-3 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+              <span id="tasks-count-label">0 مهمة</span>
+            </div>
+            <div id="all-tasks-list" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: SETTINGS -->
+        <section id="view-settings" class="view-section hidden fade-in max-w-2xl space-y-6">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight">الإعدادات والبيانات</h2>
+            <p class="text-sm text-slate-500 dark:text-slate-400 mt-1">خصص اسمك أو احفظ/انقل بياناتك بين الجوال والكمبيوتر.</p>
+          </div>
+
+          <form id="profile-form" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 space-y-4">
+            <h3 class="font-bold text-base">معلوماتك</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">الاسم</label>
+                <input id="setting-name" type="text" placeholder="اسمك" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">الوصف</label>
+                <input id="setting-role" type="text" placeholder="دوام 24س + جامعة" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+              </div>
+            </div>
+            <div class="flex justify-end">
+              <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold transition-colors">
+                حفظ التغييرات
+              </button>
+            </div>
+          </form>
+
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 space-y-4">
+            <h3 class="font-bold text-base">نقل البيانات بين الجوال والكمبيوتر</h3>
+            <div class="flex flex-wrap gap-3">
+              <button id="export-json-btn" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium flex items-center gap-2 transition-colors">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>تصدير نسخة (JSON)</span>
+              </button>
+              <label class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-sm font-medium flex items-center gap-2 transition-colors cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4"></i>
+                <span>استيراد نسخة</span>
+                <input id="import-json-input" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button id="reset-demo-btn" class="px-4 py-2.5 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-sm font-medium flex items-center gap-2 transition-colors">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                <span>إعادة الضبط</span>
+              </button>
+            </div>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              تُحفظ البيانات محلياً داخل المتصفح. لنقل تعديلاتك بين الجوال والبي سي، صدّر ملف JSON من جهاز واستورده في الجهاز الثاني.
+            </p>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation (Mobile/Tablet) -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-1 py-2 flex items-center justify-around">
+    <button data-view="today" class="nav-btn active flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-medium text-slate-500 dark:text-slate-400">
+      <i data-lucide="sun" class="w-4 h-4"></i>
+      <span>اليوم</span>
+    </button>
+    <button data-view="schedule" class="nav-btn flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-medium text-slate-500 dark:text-slate-400">
+      <i data-lucide="calendar-days" class="w-4 h-4"></i>
+      <span>التقويم</span>
+    </button>
+    <button data-view="uni" class="nav-btn flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-medium text-slate-500 dark:text-slate-400">
+      <i data-lucide="graduation-cap" class="w-4 h-4"></i>
+      <span>الجامعة</span>
+    </button>
+    <button data-view="tasks" class="nav-btn flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-medium text-slate-500 dark:text-slate-400">
+      <i data-lucide="list-todo" class="w-4 h-4"></i>
+      <span>المهام</span>
+    </button>
+    <button data-view="settings" class="nav-btn flex flex-col items-center gap-1 px-2.5 py-1.5 rounded-xl text-[10px] font-medium text-slate-500 dark:text-slate-400">
+      <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+      <span>إعدادات</span>
+    </button>
+  </nav>
+
+  <!-- TASK MODAL -->
+  <div id="task-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="task-modal-title" class="font-bold text-base">إضافة مهمة جديدة</h3>
+        <button id="close-task-modal" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="task-form" class="p-5 space-y-4">
+        <input id="task-id" type="hidden" />
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">العنوان *</label>
+          <input id="task-title" type="text" required placeholder="مثال: مراجعة مادة..." class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-brand-500/40" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">التصنيف</label>
+            <select id="task-category" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none">
+              <option value="uni">الجامعة / فاينلز</option>
+              <option value="work">الوظيفة</option>
+              <option value="errands">مشاوير</option>
+              <option value="personal">شخصي</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">الأولوية</label>
+            <select id="task-priority" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none">
+              <option value="high">عالية</option>
+              <option value="medium" selected>متوسطة</option>
+              <option value="low">عادية</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">التاريخ</label>
+            <input id="task-date" type="date" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none" />
+            <p id="task-date-hint" class="text-[11px] text-brand-600 dark:text-brand-400 mt-1"></p>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">الوقت (اختياري)</label>
+            <input id="task-time" type="time" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">ملاحظات (اختياري)</label>
+          <textarea id="task-notes" rows="2" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none resize-none"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancel-task-modal" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">إلغاء</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold">حفظ المهمة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EVENT MODAL (Graduation / Finals) -->
+  <div id="event-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 id="event-modal-title" class="font-bold text-base">إضافة مناسبة أو فاينل</h3>
+        <button id="close-event-modal" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="event-form" class="p-5 space-y-4">
+        <input id="event-id" type="hidden" />
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">اسم المناسبة / المادة *</label>
+          <input id="event-title" type="text" required placeholder="مثال: فاينل برمجة، يوم تخرج..." class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">النوع</label>
+            <select id="event-type" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none">
+              <option value="exam">فاينل / اختبار</option>
+              <option value="graduation">يوم تخرج</option>
+              <option value="event">مناسبة أخرى</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">التاريخ *</label>
+            <input id="event-date" type="date" required class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3.5">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">الوقت (اختياري)</label>
+            <input id="event-time" type="time" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">القاعة / المكان</label>
+            <input id="event-location" type="text" placeholder="اختياري" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">ملاحظات</label>
+          <input id="event-note" type="text" placeholder="اختياري" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancel-event-modal" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">إلغاء</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- UNIVERSITY CLASS MODAL -->
+  <div id="class-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-base">إضافة محاضرة للجدول</h3>
+        <button id="close-class-modal" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="class-form" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">اسم المادة *</label>
+          <input id="class-subject" type="text" required placeholder="مثال: رياضيات، قواعد بيانات..." class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">اليوم</label>
+            <select id="class-day" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2.5 text-sm outline-none">
+              <option value="0">الأحد</option>
+              <option value="1">الإثنين</option>
+              <option value="2">الثلاثاء</option>
+              <option value="3">الأربعاء</option>
+              <option value="4">الخميس</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">من</label>
+            <input id="class-start" type="time" value="08:30" required class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2.5 text-sm outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">إلى</label>
+            <input id="class-end" type="time" value="10:00" required class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-2.5 text-sm outline-none" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">القاعة / المختبر (اختياري)</label>
+          <input id="class-room" type="text" placeholder="مثال: قاعة 204" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancel-class-modal" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">إلغاء</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold">حفظ المحاضرة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DAY DETAIL / OVERRIDE MODAL -->
+  <div id="day-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto fade-in">
+      <div class="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="day-modal-title" class="font-bold text-base">تفاصيل اليوم</h3>
+          <p id="day-modal-subtitle" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5"></p>
+        </div>
+        <button id="close-day-modal" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="day-override-form" class="p-5 space-y-4">
+        <input id="day-override-date" type="hidden" />
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">حالة دوام الوظيفة بهذا اليوم</label>
+          <select id="day-override-type" class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2.5 text-sm outline-none">
+            <option value="auto">تلقائي حسب الدورة المتجددة</option>
+            <option value="work">استثناء: دوام 24 ساعة (تبديل / إضافي)</option>
+            <option value="leave">استثناء: إجازة / استبدال راحة</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">ملاحظة</label>
+          <input id="day-override-note" type="text" placeholder="مثال: تبديل شفت..." class="w-full bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm outline-none" />
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">المناسبات والفاينلز بهذا اليوم</span>
+            <button type="button" id="day-add-event-btn" class="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline">+ إضافة</button>
+          </div>
+          <div id="day-modal-events" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">المهام بهذا اليوم</span>
+            <button type="button" id="day-add-task-btn" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">+ إضافة مهمة</button>
+          </div>
+          <div id="day-modal-tasks" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="cancel-day-modal" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">إغلاق</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-sm font-semibold">حفظ التعديل</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CONFIRM MODAL -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/50 backdrop-blur-sm">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl w-full max-w-sm p-5 space-y-4 fade-in">
+      <h3 id="confirm-title" class="font-bold text-base">تأكيد</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="confirm-cancel-btn" class="px-4 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-800">إلغاء</button>
+        <button id="confirm-ok-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">نعم، متأكد</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300">
+    <div class="px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-medium shadow-xl flex items-center gap-2">
+      <i data-lucide="check" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+      <span id="toast-text"></span>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'munazzimi_state_v4';
+    const PREV_STORAGE_KEY = 'munazzimi_state_v3';
+
+    const DAYS_AR = ['الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+    const MONTHS_AR = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+    const CATEGORIES = {
+      uni: { label: 'الجامعة / فاينلز', color: 'bg-sky-100 text-sky-700 dark:bg-sky-900/40 dark:text-sky-300' },
+      work: { label: 'الوظيفة', color: 'bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300' },
+      errands: { label: 'مشاوير', color: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300' },
+      personal: { label: 'شخصي', color: 'bg-pink-100 text-pink-700 dark:bg-pink-900/40 dark:text-pink-300' },
+    };
+
+    const PRIORITIES = {
+      high: { label: 'عالية', badge: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-300', order: 0 },
+      medium: { label: 'متوسطة', badge: 'bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300', order: 1 },
+      low: { label: 'عادية', badge: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300', order: 2 },
+    };
+
+    const EVENT_TYPES = {
+      graduation: { label: 'يوم تخرج', pill: 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200', cal: 'bg-amber-400 text-slate-900 border-amber-500' },
+      exam: { label: 'فاينل / اختبار', pill: 'bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-200', cal: 'bg-rose-500 text-white border-rose-600' },
+      event: { label: 'مناسبة', pill: 'bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-200', cal: 'bg-violet-500 text-white border-violet-600' },
+    };
+
+    function toISODate(date) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseISO(iso) {
+      const [y, m, d] = iso.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function addDaysISO(baseISO, days) {
+      const dt = parseISO(baseISO);
+      dt.setDate(dt.getDate() + days);
+      return toISODate(dt);
+    }
+
+    function diffDaysISO(isoA, isoB) {
+      const a = parseISO(isoA);
+      const b = parseISO(isoB);
+      const utcA = Date.UTC(a.getFullYear(), a.getMonth(), a.getDate());
+      const utcB = Date.UTC(b.getFullYear(), b.getMonth(), b.getDate());
+      return Math.round((utcA - utcB) / 86400000);
+    }
+
+    function formatTimeAr(hhmm) {
+      if (!hhmm || !hhmm.includes(':')) return '';
+      let [h, m] = hhmm.split(':').map(Number);
+      const period = h >= 12 ? 'م' : 'ص';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')} ${period}`;
+    }
+
+    function createDefaultState() {
+      return {
+        profile: { name: '', role: 'دوام 24س + 3 أيام أوف + جامعة' },
+        theme: 'light',
+        cycle: {
+          anchorDate: '2026-12-27', // الأحد 27/12/2026
+          startTime: '06:00',
+          durationHours: 24,
+          lengthDays: 4,
+        },
+        overrides: {},
+        events: [
+          {
+            id: 'ev-grad-1',
+            title: 'يوم تخرج',
+            type: 'graduation',
+            date: '2026-12-29',
+            time: '',
+            location: '',
+            note: 'يوم الثلاثاء — مضاف تلقائياً',
+          },
+          {
+            id: 'ev-grad-2',
+            title: 'يوم تخرج',
+            type: 'graduation',
+            date: '2027-01-30',
+            time: '',
+            location: '',
+            note: 'يوم السبت — مضاف تلقائياً',
+          },
+        ],
+        uniClasses: [], // Ready to be filled when the user sends their university schedule
+        tasks: [],
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.cycle && Array.isArray(parsed.events)) return parsed;
+        }
+        const prevRaw = localStorage.getItem(PREV_STORAGE_KEY);
+        const def = createDefaultState();
+        if (prevRaw) {
+          const prev = JSON.parse(prevRaw);
+          if (prev?.theme) def.theme = prev.theme;
+          if (prev?.profile?.name) def.profile.name = prev.profile.name;
+          if (Array.isArray(prev?.events) && prev.events.length) def.events = prev.events;
+          if (Array.isArray(prev?.uniClasses)) def.uniClasses = prev.uniClasses;
+          if (Array.isArray(prev?.tasks)) def.tasks = prev.tasks;
+          if (prev?.overrides && typeof prev.overrides === 'object') def.overrides = prev.overrides;
+        }
+        return def;
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let state = loadState();
+    let currentView = 'today';
+    let confirmCallback = null;
+
+    const nowInit = new Date();
+    let calYear = nowInit.getFullYear();
+    let calMonth = nowInit.getMonth();
+
+    function getDayShiftInfo(iso) {
+      const override = state.overrides?.[iso];
+      const len = Math.max(2, Number(state.cycle.lengthDays) || 4);
+      const anchor = state.cycle.anchorDate || '2026-12-27';
+      const diff = diffDaysISO(iso, anchor);
+      const cyclePos = ((diff % len) + len) % len;
+
+      if (override && override.type === 'work') {
+        return { status: 'work', isOverride: true, cyclePos: 0, label: 'دوام 24 ساعة (استثناء)', shortLabel: 'دوام', note: override.note || '' };
+      }
+      if (override && override.type === 'leave') {
+        return { status: 'leave', isOverride: true, cyclePos, label: 'إجازة / استبدال', shortLabel: 'إجازة', note: override.note || '' };
+      }
+      if (cyclePos === 0) {
+        return { status: 'work', isOverride: false, cyclePos: 0, label: `دوام وظيفة ${state.cycle.durationHours || 24}س`, shortLabel: 'دوام', note: '' };
+      }
+      return {
+        status: 'off',
+        isOverride: false,
+        cyclePos,
+        label: cyclePos === 1 ? 'أوف 1 (بعد الخروج)' : `أوف ${cyclePos}`,
+        shortLabel: `أوف ${cyclePos}`,
+        note: '',
+      };
+    }
+
+    function isUniDay(iso) {
+      const dow = parseISO(iso).getDay();
+      return dow >= 0 && dow <= 4; // الأحد (0) إلى الخميس (4)
+    }
+
+    function getActiveOrNextShift(now) {
+      const [sh, sm] = (state.cycle.startTime || '06:00').split(':').map(Number);
+      const durMs = (Number(state.cycle.durationHours) || 24) * 3600000;
+      const todayISO = toISODate(now);
+
+      for (const offset of [-1, 0]) {
+        const dISO = addDaysISO(todayISO, offset);
+        const info = getDayShiftInfo(dISO);
+        if (info.status === 'work') {
+          const startDt = parseISO(dISO);
+          startDt.setHours(sh, sm, 0, 0);
+          const endDt = new Date(startDt.getTime() + durMs);
+          if (now >= startDt && now < endDt) {
+            return { state: 'active', startDt, endDt, shiftISO: dISO, info };
+          }
+        }
+      }
+
+      for (let offset = 0; offset <= 30; offset++) {
+        const dISO = addDaysISO(todayISO, offset);
+        const info = getDayShiftInfo(dISO);
+        if (info.status === 'work') {
+          const startDt = parseISO(dISO);
+          startDt.setHours(sh, sm, 0, 0);
+          if (startDt > now) {
+            const endDt = new Date(startDt.getTime() + durMs);
+            return { state: 'upcoming', startDt, endDt, shiftISO: dISO, info };
+          }
+        }
+      }
+      return { state: 'none' };
+    }
+
+    function formatCountdown(ms) {
+      if (ms <= 0) return 'الآن';
+      const totalMin = Math.floor(ms / 60000);
+      const days = Math.floor(totalMin / 1440);
+      const hrs = Math.floor((totalMin % 1440) / 60);
+      const mins = totalMin % 60;
+      if (days > 0) return `${days} يوم و ${hrs} س`;
+      if (hrs > 0) return `${hrs} س و ${mins} د`;
+      return `${mins} دقيقة`;
+    }
+
+    function formatRelativeDate(iso) {
+      const t = toISODate(new Date());
+      if (iso === t) return 'اليوم';
+      if (iso === addDaysISO(t, 1)) return 'غداً';
+      if (iso === addDaysISO(t, -1)) return 'أمس';
+      if (!iso) return 'بدون تاريخ';
+      const dt = parseISO(iso);
+      return `${DAYS_AR[dt.getDay()]} ${dt.getDate()}/${dt.getMonth() + 1}`;
+    }
+
+    function esc(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('opacity-0'); toast.classList.add('opacity-100');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => { toast.classList.remove('opacity-100'); toast.classList.add('opacity-0'); }, 2400);
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden'); modal.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden'); modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    function applyTheme() { document.documentElement.classList.toggle('dark', state.theme === 'dark'); }
+    function toggleTheme() { state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); applyTheme(); lucide.createIcons(); }
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('.view-section').forEach(sec => sec.classList.add('hidden'));
+      const target = document.getElementById(`view-${view}`);
+      if (target) target.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.view === view));
+      renderAll();
+    }
+
+    function updateClockAndBanner() {
+      const now = new Date();
+      const todayISO = toISODate(now);
+      document.getElementById('live-clock').textContent = now.toLocaleTimeString('ar-IQ', { hour: '2-digit', minute: '2-digit', hour12: true });
+
+      const dayName = DAYS_AR[now.getDay()];
+      const dateStr = now.toLocaleDateString('ar-IQ', { day: 'numeric', month: 'long', year: 'numeric' });
+      document.getElementById('today-date-full').textContent = `${dayName}، ${dateStr}`;
+      document.getElementById('mobile-date-label').textContent = `${dayName}، ${dateStr}`;
+
+      const hour = now.getHours();
+      const greet = hour < 12 ? 'صباح الخير' : hour < 18 ? 'طاب يومك' : 'مساء الخير';
+      const userName = (state.profile.name || '').trim();
+      document.getElementById('today-greeting').textContent = userName ? `${greet}، ${userName}` : greet;
+
+      const res = getActiveOrNextShift(now);
+      const todayInfo = getDayShiftInfo(todayISO);
+      const card = document.getElementById('today-shift-card');
+      const pill = document.getElementById('shift-badge-pill');
+      const statusText = document.getElementById('shift-status-text');
+      const headline = document.getElementById('shift-time-headline');
+      const noteDisplay = document.getElementById('shift-note-display');
+      const progWrap = document.getElementById('shift-progress-wrap');
+      const progPct = document.getElementById('shift-progress-pct');
+      const progBar = document.getElementById('shift-progress-bar');
+
+      const startFmt = formatTimeAr(state.cycle.startTime || '06:00');
+      const durH = Number(state.cycle.durationHours) || 24;
+
+      if (res.state === 'active') {
+        const endDayName = DAYS_AR[res.endDt.getDay()];
+        const pct = Math.min(100, Math.max(0, Math.round(((now - res.startDt) / (res.endDt - res.startDt)) * 100)));
+        card.className = 'bg-gradient-to-l from-brand-600 to-brand-800 dark:from-brand-700 dark:to-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-md relative overflow-hidden';
+        pill.textContent = `أنت في دوام ${durH} ساعة الآن`;
+        statusText.textContent = `متبقي على الخروج: ${formatCountdown(res.endDt - now)}`;
+        headline.textContent = `البصمة ${startFmt} ← الخروج ${endDayName} ${startFmt}`;
+        noteDisplay.textContent = isUniDay(todayISO) ? 'ملاحظة: اليوم أيضاً يوم دوام جامعة (الأحد–الخميس).' : (res.info.note || '');
+        progWrap.classList.remove('hidden');
+        progPct.textContent = `${pct}%`;
+        progBar.style.width = `${pct}%`;
+      } else if (res.state === 'upcoming') {
+        const nextDayName = DAYS_AR[res.startDt.getDay()];
+        const endDayName = DAYS_AR[res.endDt.getDay()];
+        card.className = 'bg-gradient-to-l from-slate-700 to-slate-900 dark:from-slate-800 dark:to-slate-950 text-white rounded-2xl p-5 sm:p-6 shadow-md relative overflow-hidden';
+        pill.textContent = todayInfo.label + (isUniDay(todayISO) ? ' • يوم جامعة' : '');
+        statusText.textContent = `الشفت القادم بعد: ${formatCountdown(res.startDt - now)}`;
+        headline.textContent = `دوامك القادم: ${formatRelativeDate(res.shiftISO)} (${nextDayName}) ${startFmt}`;
+        noteDisplay.textContent = `يستمر ${durH} ساعة ويخلص ${endDayName} الساعة ${startFmt}.`;
+        progWrap.classList.add('hidden');
+      }
+
+      // KPI 1: Next Shift
+      const ns = document.getElementById('kpi-next-shift');
+      const nsSub = document.getElementById('kpi-next-shift-sub');
+      if (res.state === 'active') {
+        ns.textContent = 'الآن بالدوام';
+        nsSub.textContent = `الخروج بعد ${formatCountdown(res.endDt - now)}`;
+      } else if (res.state === 'upcoming') {
+        ns.textContent = formatRelativeDate(res.shiftISO);
+        nsSub.textContent = `البصمة ${startFmt}`;
+      }
+
+      // KPI 2: Next Graduation / Event
+      const nextGrad = state.events
+        .filter(e => e.type === 'graduation' && e.date >= todayISO)
+        .sort((a, b) => a.date.localeCompare(b.date))[0];
+      if (nextGrad) {
+        document.getElementById('kpi-next-event').textContent = formatRelativeDate(nextGrad.date);
+        const daysLeft = diffDaysISO(nextGrad.date, todayISO);
+        document.getElementById('kpi-next-event-sub').textContent = daysLeft === 0 ? 'اليوم 🎉' : `باقي ${daysLeft} يوم (${nextGrad.date.slice(5)})`;
+      } else {
+        document.getElementById('kpi-next-event').textContent = 'لا يوجد';
+        document.getElementById('kpi-next-event-sub').textContent = '';
+      }
+
+      // KPI 3: Next Exam / Final
+      const nextExam = state.events
+        .filter(e => e.type === 'exam' && e.date >= todayISO)
+        .sort((a, b) => a.date.localeCompare(b.date))[0];
+      if (nextExam) {
+        document.getElementById('kpi-next-exam').textContent = nextExam.title;
+        const dLeft = diffDaysISO(nextExam.date, todayISO);
+        document.getElementById('kpi-next-exam-sub').textContent = `${formatRelativeDate(nextExam.date)} • باقي ${dLeft} يوم`;
+      } else {
+        document.getElementById('kpi-next-exam').textContent = 'بانتظار جدولك';
+        document.getElementById('kpi-next-exam-sub').textContent = 'أضف مواعيد الفاينلز';
+      }
+    }
+
+    function taskRowHTML(task) {
+      const cat = CATEGORIES[task.category] || CATEGORIES.personal;
+      const pri = PRIORITIES[task.priority] || PRIORITIES.medium;
+      const dayInfo = task.date ? getDayShiftInfo(task.date) : null;
+      const dayBadge = dayInfo
+        ? (dayInfo.status === 'work'
+            ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 dark:bg-brand-900/50 dark:text-brand-300">يوم دوام</span>`
+            : `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">أوف</span>`)
+        : '';
+
+      const checkedClass = task.done ? 'bg-brand-500 border-brand-500 text-white' : 'border-slate-300 dark:border-slate-600 hover:border-brand-500';
+      const titleClass = task.done ? 'line-through text-slate-400 dark:text-slate-500' : 'text-slate-800 dark:text-slate-100';
+
+      return `
+        <div class="group px-4 sm:px-5 py-3.5 flex items-start gap-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+          <button data-action="toggle" data-id="${esc(task.id)}" aria-label="تبديل الحالة" class="mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${checkedClass}">
+            ${task.done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+          </button>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-semibold leading-snug ${titleClass}">${esc(task.title)}</p>
+            ${task.notes ? `<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${esc(task.notes)}</p>` : ''}
+            <div class="flex flex-wrap items-center gap-1.5 mt-2">
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full ${cat.color}">${cat.label}</span>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded-full ${pri.badge}">${pri.label}</span>
+              ${dayBadge}
+              ${task.date ? `<span class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1"><i data-lucide="calendar" class="w-3 h-3"></i>${formatRelativeDate(task.date)}</span>` : ''}
+              ${task.time ? `<span class="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">${formatTimeAr(task.time)}</span>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0 opacity-80 sm:opacity-0 group-hover:opacity-100 transition-opacity">
+            <button data-action="edit" data-id="${esc(task.id)}" title="تعديل" class="w-8 h-8 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+            <button data-action="delete" data-id="${esc(task.id)}" title="حذف" class="w-8 h-8 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/40 flex items-center justify-center text-slate-500 hover:text-rose-600">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>`;
+    }
+
+    function renderToday() {
+      const today = toISODate(new Date());
+      const todayDow = new Date().getDay();
+
+      // 7-day strip
+      document.getElementById('week-strip').innerHTML = Array.from({ length: 7 }, (_, i) => {
+        const dISO = addDaysISO(today, i);
+        const dt = parseISO(dISO);
+        const info = getDayShiftInfo(dISO);
+        const uni = isUniDay(dISO);
+        const dayEvs = state.events.filter(e => e.date === dISO);
+        const hasGrad = dayEvs.some(e => e.type === 'graduation');
+        const hasExam = dayEvs.some(e => e.type === 'exam');
+        const isToday = i === 0;
+
+        let boxCls = info.status === 'work'
+          ? 'bg-brand-500 text-white border-brand-600'
+          : info.status === 'leave'
+            ? 'bg-indigo-500 text-white border-indigo-600'
+            : info.cyclePos === 1
+              ? 'bg-amber-50 dark:bg-amber-900/25 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-800/50'
+              : 'bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700';
+
+        if (hasGrad) boxCls = 'bg-amber-400 text-slate-900 border-amber-500';
+        else if (hasExam) boxCls = 'bg-rose-500 text-white border-rose-600';
+
+        return `
+          <button data-open-day="${dISO}" class="min-w-[74px] flex flex-col items-center justify-center p-2.5 rounded-xl border ${boxCls} ${isToday ? 'ring-2 ring-slate-900 dark:ring-white ring-offset-1 dark:ring-offset-slate-900' : ''} hover:opacity-90 transition-all">
+            <span class="text-[10px] opacity-90">${isToday ? 'اليوم' : DAYS_AR[dt.getDay()]}</span>
+            <span class="text-base font-bold tabular-nums my-0.5">${dt.getDate()}</span>
+            <span class="text-[10px] font-semibold truncate max-w-full">${hasGrad ? 'تخرج 🎓' : hasExam ? 'فاينل' : info.shortLabel}</span>
+            ${uni ? '<span class="text-[9px] opacity-80 mt-0.5">جامعة</span>' : ''}
+          </button>`;
+      }).join('');
+
+      // Today tasks
+      const todayTasks = state.tasks.filter(t => t.date === today);
+      document.getElementById('today-tasks-list').innerHTML = todayTasks.length === 0
+        ? `<div class="p-8 text-center text-sm text-slate-400">لا توجد مهام مسجلة لليوم. أضف أي شغلة من الشريط بالأعلى.</div>`
+        : todayTasks.map(taskRowHTML).join('');
+
+      // Upcoming events (grad + finals)
+      const upEvs = state.events.filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 5);
+      document.getElementById('upcoming-events-list').innerHTML = upEvs.length === 0
+        ? `<p class="text-xs text-slate-400">لا توجد مناسبات قادمة.</p>`
+        : upEvs.map(ev => {
+            const tInfo = EVENT_TYPES[ev.type] || EVENT_TYPES.event;
+            const dInfo = getDayShiftInfo(ev.date);
+            const conflict = dInfo.status === 'work';
+            return `
+              <button data-open-day="${ev.date}" class="w-full text-right p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors space-y-1">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold truncate">${esc(ev.title)}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${tInfo.pill}">${tInfo.label}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between gap-2">
+                  <span>${formatRelativeDate(ev.date)} ${ev.time ? '• ' + formatTimeAr(ev.time) : ''}</span>
+                  <span class="${conflict ? 'text-rose-500 font-semibold' : 'text-emerald-600 dark:text-emerald-400'}">${conflict ? '⚠️ يوم دوام' : 'أوف'}</span>
+                </p>
+              </button>`;
+          }).join('');
+
+      // Today's university classes
+      const todayClasses = (state.uniClasses || []).filter(c => Number(c.day) === todayDow).sort((a, b) => a.start.localeCompare(b.start));
+      document.getElementById('today-uni-list').innerHTML = todayClasses.length === 0
+        ? `<p class="text-xs text-slate-400 leading-relaxed">${todayDow <= 4 ? 'لم تُضف محاضرات لهذا اليوم بعد. أرسل جدول الجامعة وسأضيفه لك.' : 'اليوم عطلة جامعة (الجمعة / السبت).'}</p>`
+        : todayClasses.map(c => `
+            <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-sky-900/20 border border-sky-200/70 dark:border-sky-800/40">
+              <p class="text-xs font-bold text-sky-900 dark:text-sky-100">${esc(c.subject)}</p>
+              <p class="text-[11px] text-sky-700 dark:text-sky-300 tabular-nums mt-0.5">${formatTimeAr(c.start)} – ${formatTimeAr(c.end)} ${c.room ? '• ' + esc(c.room) : ''}</p>
+            </div>`).join('');
+    }
+
+    function renderCalendar() {
+      const todayISO = toISODate(new Date());
+      document.getElementById('cal-month-label').textContent = `${MONTHS_AR[calMonth]} ${calYear}`;
+      document.getElementById('cycle-anchor-date').value = state.cycle.anchorDate || '2026-12-27';
+      document.getElementById('cycle-start-time').value = state.cycle.startTime || '06:00';
+      document.getElementById('cycle-duration-hours').value = state.cycle.durationHours || 24;
+      document.getElementById('cycle-length-days').value = state.cycle.lengthDays || 4;
+
+      const startDow = new Date(calYear, calMonth, 1).getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+
+      let workDaysCount = 0;
+      let eventsCount = 0;
+      let html = '';
+
+      for (let i = 0; i < startDow; i++) {
+        html += `<div class="min-h-[72px] sm:min-h-[92px] rounded-xl bg-slate-50/50 dark:bg-slate-900/40"></div>`;
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = toISODate(new Date(calYear, calMonth, d));
+        const info = getDayShiftInfo(iso);
+        const uni = isUniDay(iso);
+        const dayEvs = state.events.filter(e => e.date === iso);
+        const isToday = iso === todayISO;
+        if (info.status === 'work') workDaysCount++;
+        eventsCount += dayEvs.length;
+
+        let cls = 'bg-slate-50 dark:bg-slate-800/50 border-slate-200/70 dark:border-slate-700/70 text-slate-700 dark:text-slate-200';
+        if (info.status === 'work') cls = 'bg-brand-500 border-brand-600 text-white shadow-sm';
+        else if (info.status === 'leave') cls = 'bg-indigo-500 border-indigo-600 text-white shadow-sm';
+
+        const evBadges = dayEvs.slice(0, 2).map(ev => {
+          const bCls = ev.type === 'graduation'
+            ? 'bg-amber-400 text-slate-950'
+            : ev.type === 'exam'
+              ? 'bg-rose-500 text-white'
+              : 'bg-violet-500 text-white';
+          return `<span class="w-full truncate text-[9px] sm:text-[10px] font-bold px-1 py-0.5 rounded ${bCls}">${esc(ev.title)}</span>`;
+        }).join('');
+
+        html += `
+          <button data-open-day="${iso}" class="min-h-[72px] sm:min-h-[92px] p-1 sm:p-2 rounded-xl border ${cls} ${isToday ? 'ring-2 ring-slate-900 dark:ring-white ring-offset-1 dark:ring-offset-slate-900' : ''} flex flex-col items-start justify-between text-right hover:opacity-90 transition-all overflow-hidden">
+            <div class="w-full flex items-center justify-between gap-0.5">
+              <span class="text-xs sm:text-sm font-bold tabular-nums">${d}</span>
+              ${uni ? `<span class="w-1.5 h-1.5 rounded-full ${info.status === 'work' || info.status === 'leave' ? 'bg-sky-200' : 'bg-sky-500'}" title="يوم جامعة"></span>` : ''}
+            </div>
+            <div class="w-full flex flex-col gap-0.5 mt-1">
+              ${evBadges}
+              <span class="text-[9px] sm:text-[10px] opacity-90 font-medium">${info.status === 'work' ? 'دوام 24س' : info.shortLabel}</span>
+            </div>
+          </button>`;
+      }
+
+      document.getElementById('calendar-grid').innerHTML = html;
+      document.getElementById('month-work-days').textContent = workDaysCount;
+      document.getElementById('month-work-hours').textContent = workDaysCount * (Number(state.cycle.durationHours) || 24);
+      document.getElementById('month-events-count').textContent = eventsCount;
+    }
+
+    function renderUni() {
+      const sorted = [...state.events].sort((a, b) => a.date.localeCompare(b.date));
+      document.getElementById('events-total-label').textContent = `${sorted.length} عنصر`;
+      document.getElementById('all-events-list').innerHTML = sorted.length === 0
+        ? `<div class="p-8 text-center text-sm text-slate-400">لا توجد مناسبات أو فاينلز مضافة بعد.</div>`
+        : sorted.map(ev => {
+            const tInfo = EVENT_TYPES[ev.type] || EVENT_TYPES.event;
+            const dInfo = getDayShiftInfo(ev.date);
+            const conflict = dInfo.status === 'work';
+            return `
+              <div class="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                <div class="min-w-0 space-y-1">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="text-sm font-bold">${esc(ev.title)}</span>
+                    <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${tInfo.pill}">${tInfo.label}</span>
+                    ${conflict ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/40 dark:text-rose-200">⚠️ يتقاطع مع شفت الوظيفة</span>' : '<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">أوف</span>'}
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400">
+                    ${formatRelativeDate(ev.date)} (${ev.date}) ${ev.time ? '• ' + formatTimeAr(ev.time) : ''} ${ev.location ? '• ' + esc(ev.location) : ''} ${ev.note ? '• ' + esc(ev.note) : ''}
+                  </p>
+                </div>
+                <button data-del-event="${esc(ev.id)}" title="حذف" class="w-8 h-8 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-900/40 text-slate-400 hover:text-rose-600 flex items-center justify-center shrink-0">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>`;
+          }).join('');
+
+      // University weekly days (0=Sun..4=Thu)
+      document.getElementById('uni-schedule-grid').innerHTML = [0, 1, 2, 3, 4].map(dayIdx => {
+        const classes = (state.uniClasses || []).filter(c => Number(c.day) === dayIdx).sort((a, b) => a.start.localeCompare(b.start));
+        return `
+          <div class="rounded-xl border border-slate-200/80 dark:border-slate-700/80 p-3.5 bg-slate-50/60 dark:bg-slate-800/30 space-y-2.5">
+            <h4 class="text-sm font-bold text-sky-700 dark:text-sky-300 flex items-center justify-between">
+              <span>${DAYS_AR[dayIdx]}</span>
+              <span class="text-[11px] font-normal text-slate-400">${classes.length} محاضرة</span>
+            </h4>
+            ${classes.length === 0
+              ? `<p class="text-xs text-slate-400 py-2">لا توجد محاضرات بعد</p>`
+              : classes.map(c => `
+                  <div class="bg-white dark:bg-slate-900 rounded-lg p-2.5 border border-slate-200/70 dark:border-slate-700 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <p class="text-xs font-bold truncate">${esc(c.subject)}</p>
+                      <p class="text-[11px] text-slate-500 tabular-nums">${formatTimeAr(c.start)} – ${formatTimeAr(c.end)} ${c.room ? '• ' + esc(c.room) : ''}</p>
+                    </div>
+                    <button data-del-class="${esc(c.id)}" class="text-slate-400 hover:text-rose-500 p-1"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+                  </div>`).join('')}
+          </div>`;
+      }).join('');
+    }
+
+    function renderTasks() {
+      const q = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+      const status = document.getElementById('filter-status').value;
+      const dayType = document.getElementById('filter-daytype').value;
+      const cat = document.getElementById('filter-category').value;
+
+      let list = state.tasks.filter(t => {
+        if (status === 'pending' && t.done) return false;
+        if (status === 'done' && !t.done) return false;
+        if (cat !== 'all' && t.category !== cat) return false;
+        if (dayType !== 'all' && t.date) {
+          const info = getDayShiftInfo(t.date);
+          if (dayType === 'work' && info.status !== 'work') return false;
+          if (dayType === 'off' && info.status === 'work') return false;
+        }
+        if (q && !(t.title.toLowerCase().includes(q) || (t.notes || '').toLowerCase().includes(q))) return false;
+        return true;
+      }).sort((a, b) => (a.done - b.done) || (a.date || '').localeCompare(b.date || ''));
+
+      document.getElementById('tasks-count-label').textContent = `${list.length} مهمة`;
+      document.getElementById('all-tasks-list').innerHTML = list.length === 0
+        ? `<div class="p-10 text-center text-sm text-slate-400">لا توجد مهام حالياً.</div>`
+        : list.map(taskRowHTML).join('');
+    }
+
+    function renderProfile() {
+      document.getElementById('sidebar-user-name').textContent = (state.profile.name || '').trim() || 'أهلاً بك';
+      document.getElementById('sidebar-user-role').textContent = (state.profile.role || '').trim() || 'دوام 24س + جامعة';
+      document.getElementById('setting-name').value = state.profile.name || '';
+      document.getElementById('setting-role').value = state.profile.role || '';
+      document.getElementById('sidebar-pending-badge').textContent = state.tasks.filter(t => !t.done).length;
+    }
+
+    function renderAll() {
+      renderProfile();
+      updateClockAndBanner();
+      renderToday();
+      renderCalendar();
+      renderUni();
+      renderTasks();
+      lucide.createIcons();
+    }
+
+    // Modals
+    function updateTaskDateHint() {
+      const d = document.getElementById('task-date').value;
+      const hint = document.getElementById('task-date-hint');
+      if (!d) { hint.textContent = ''; return; }
+      const info = getDayShiftInfo(d);
+      hint.textContent = info.status === 'work' ? '⚠️ يصادف يوم دوام الوظيفة (24 ساعة)' : `✓ يصادف ${info.label}`;
+    }
+
+    function openTaskModal(task = null, presetDate = null) {
+      document.getElementById('task-modal-title').textContent = task ? 'تعديل المهمة' : 'إضافة مهمة جديدة';
+      document.getElementById('task-id').value = task ? task.id : '';
+      document.getElementById('task-title').value = task ? task.title : '';
+      document.getElementById('task-category').value = task ? task.category : 'uni';
+      document.getElementById('task-priority').value = task ? task.priority : 'medium';
+      document.getElementById('task-date').value = task ? task.date : (presetDate || toISODate(new Date()));
+      document.getElementById('task-time').value = task ? (task.time || '') : '';
+      document.getElementById('task-notes').value = task ? (task.notes || '') : '';
+      updateTaskDateHint();
+      const m = document.getElementById('task-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      document.getElementById('task-title').focus();
+    }
+    function closeTaskModal() { const m = document.getElementById('task-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    function openEventModal(presetDate = null) {
+      document.getElementById('event-id').value = '';
+      document.getElementById('event-title').value = '';
+      document.getElementById('event-type').value = 'exam';
+      document.getElementById('event-date').value = presetDate || toISODate(new Date());
+      document.getElementById('event-time').value = '';
+      document.getElementById('event-location').value = '';
+      document.getElementById('event-note').value = '';
+      const m = document.getElementById('event-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      document.getElementById('event-title').focus();
+    }
+    function closeEventModal() { const m = document.getElementById('event-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    function openClassModal() {
+      document.getElementById('class-subject').value = '';
+      document.getElementById('class-room').value = '';
+      const m = document.getElementById('class-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      document.getElementById('class-subject').focus();
+    }
+    function closeClassModal() { const m = document.getElementById('class-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    function openDayModal(iso) {
+      const dt = parseISO(iso);
+      const info = getDayShiftInfo(iso);
+      const ov = state.overrides?.[iso];
+      document.getElementById('day-override-date').value = iso;
+      document.getElementById('day-modal-title').textContent = `${DAYS_AR[dt.getDay()]} ${dt.getDate()} ${MONTHS_AR[dt.getMonth()]}`;
+      document.getElementById('day-modal-subtitle').textContent = info.label + (isUniDay(iso) ? ' • يوم دوام جامعة' : '');
+      document.getElementById('day-override-type').value = ov ? ov.type : 'auto';
+      document.getElementById('day-override-note').value = ov?.note || '';
+
+      const dayEvs = state.events.filter(e => e.date === iso);
+      document.getElementById('day-modal-events').innerHTML = dayEvs.length === 0
+        ? `<p class="text-slate-400">لا توجد مناسبات أو فاينلز بهذا اليوم.</p>`
+        : dayEvs.map(ev => {
+            const tInfo = EVENT_TYPES[ev.type] || EVENT_TYPES.event;
+            return `<div class="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between"><span class="font-semibold">${esc(ev.title)}</span><span class="text-[10px] px-2 py-0.5 rounded-full ${tInfo.pill}">${tInfo.label}</span></div>`;
+          }).join('');
+
+      const dayTasks = state.tasks.filter(t => t.date === iso);
+      document.getElementById('day-modal-tasks').innerHTML = dayTasks.length === 0
+        ? `<p class="text-slate-400">لا توجد مهام مسجلة بهذا اليوم.</p>`
+        : dayTasks.map(t => `<div class="px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between"><span class="${t.done ? 'line-through opacity-60' : 'font-medium'}">${esc(t.title)}</span><span class="text-[10px]">${t.done ? 'مكتملة' : 'مفتوحة'}</span></div>`).join('');
+
+      const m = document.getElementById('day-modal');
+      m.classList.remove('hidden'); m.classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeDayModal() { const m = document.getElementById('day-modal'); m.classList.add('hidden'); m.classList.remove('flex'); }
+
+    // Click delegation
+    document.addEventListener('click', (e) => {
+      const navBtn = e.target.closest('[data-view]');
+      if (navBtn) { switchView(navBtn.dataset.view); return; }
+      const gotoBtn = e.target.closest('[data-goto]');
+      if (gotoBtn) { switchView(gotoBtn.dataset.goto); return; }
+      const openDayBtn = e.target.closest('[data-open-day]');
+      if (openDayBtn) { openDayModal(openDayBtn.dataset.openDay); return; }
+
+      const delEv = e.target.closest('[data-del-event]');
+      if (delEv) {
+        const id = delEv.dataset.delEvent;
+        const ev = state.events.find(x => x.id === id);
+        if (!ev) return;
+        openConfirm('حذف المناسبة', `هل تريد حذف "${ev.title}" (${ev.date})؟`, () => {
+          state.events = state.events.filter(x => x.id !== id);
+          saveState(); renderAll(); showToast('تم الحذف');
+        });
+        return;
+      }
+
+      const delCl = e.target.closest('[data-del-class]');
+      if (delCl) {
+        const id = delCl.dataset.delClass;
+        state.uniClasses = (state.uniClasses || []).filter(x => x.id !== id);
+        saveState(); renderAll(); showToast('تم حذف المحاضرة');
+        return;
+      }
+
+      const actionBtn = e.target.closest('[data-action]');
+      if (actionBtn) {
+        const { action, id } = actionBtn.dataset;
+        const idx = state.tasks.findIndex(t => t.id === id);
+        if (idx === -1) return;
+        if (action === 'toggle') {
+          state.tasks[idx].done = !state.tasks[idx].done;
+          saveState(); renderAll();
+        } else if (action === 'edit') {
+          openTaskModal(state.tasks[idx]);
+        } else if (action === 'delete') {
+          openConfirm('حذف المهمة', `هل تريد حذف "${state.tasks[idx].title}"؟`, () => {
+            state.tasks.splice(idx, 1); saveState(); renderAll(); showToast('تم الحذف');
+          });
+        }
+      }
+    });
+
+    // Forms
+    document.getElementById('quick-add-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('quick-task-title');
+      const title = input.value.trim();
+      if (!title) return;
+      state.tasks.unshift({ id: 't-' + Date.now(), title, category: document.getElementById('quick-task-cat').value, priority: 'medium', date: toISODate(new Date()), time: '', notes: '', done: false });
+      input.value = ''; saveState(); renderAll(); showToast('تمت الإضافة');
+    });
+
+    document.getElementById('task-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('task-id').value;
+      const payload = {
+        title: document.getElementById('task-title').value.trim(),
+        category: document.getElementById('task-category').value,
+        priority: document.getElementById('task-priority').value,
+        date: document.getElementById('task-date').value || toISODate(new Date()),
+        time: document.getElementById('task-time').value,
+        notes: document.getElementById('task-notes').value.trim(),
+      };
+      if (!payload.title) return;
+      if (id) {
+        const idx = state.tasks.findIndex(t => t.id === id);
+        if (idx !== -1) state.tasks[idx] = { ...state.tasks[idx], ...payload };
+      } else {
+        state.tasks.unshift({ id: 't-' + Date.now(), ...payload, done: false });
+      }
+      saveState(); closeTaskModal(); renderAll(); showToast('تم حفظ المهمة');
+    });
+
+    document.getElementById('event-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.events.push({
+        id: 'ev-' + Date.now(),
+        title: document.getElementById('event-title').value.trim(),
+        type: document.getElementById('event-type').value,
+        date: document.getElementById('event-date').value,
+        time: document.getElementById('event-time').value,
+        location: document.getElementById('event-location').value.trim(),
+        note: document.getElementById('event-note').value.trim(),
+      });
+      saveState(); closeEventModal(); renderAll(); showToast('تمت إضافة المناسبة للتقويم');
+    });
+
+    document.getElementById('class-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!Array.isArray(state.uniClasses)) state.uniClasses = [];
+      state.uniClasses.push({
+        id: 'cl-' + Date.now(),
+        subject: document.getElementById('class-subject').value.trim(),
+        day: Number(document.getElementById('class-day').value),
+        start: document.getElementById('class-start').value,
+        end: document.getElementById('class-end').value,
+        room: document.getElementById('class-room').value.trim(),
+      });
+      saveState(); closeClassModal(); renderAll(); showToast('تمت إضافة المحاضرة');
+    });
+
+    document.getElementById('day-override-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const iso = document.getElementById('day-override-date').value;
+      const type = document.getElementById('day-override-type').value;
+      const note = document.getElementById('day-override-note').value.trim();
+      if (!state.overrides) state.overrides = {};
+      if (type === 'auto') delete state.overrides[iso];
+      else state.overrides[iso] = { type, note };
+      saveState(); closeDayModal(); renderAll(); showToast('تم تحديث حالة اليوم');
+    });
+
+    document.getElementById('cycle-config-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.cycle = {
+        anchorDate: document.getElementById('cycle-anchor-date').value || '2026-12-27',
+        startTime: document.getElementById('cycle-start-time').value || '06:00',
+        durationHours: Math.max(1, Math.min(48, Number(document.getElementById('cycle-duration-hours').value) || 24)),
+        lengthDays: Math.max(2, Math.min(14, Number(document.getElementById('cycle-length-days').value) || 4)),
+      };
+      saveState(); renderAll(); showToast('تم تحديث دورة الدوام');
+    });
+
+    // Buttons
+    document.getElementById('hero-add-task-btn').addEventListener('click', () => openTaskModal());
+    document.getElementById('mobile-add-btn').addEventListener('click', () => openTaskModal());
+    document.getElementById('tasks-add-btn').addEventListener('click', () => openTaskModal());
+    document.getElementById('add-event-btn').addEventListener('click', () => openEventModal());
+    document.getElementById('add-class-btn').addEventListener('click', () => openClassModal());
+    document.getElementById('edit-today-override-btn').addEventListener('click', () => openDayModal(toISODate(new Date())));
+    document.getElementById('day-add-task-btn').addEventListener('click', () => { const d = document.getElementById('day-override-date').value; closeDayModal(); openTaskModal(null, d); });
+    document.getElementById('day-add-event-btn').addEventListener('click', () => { const d = document.getElementById('day-override-date').value; closeDayModal(); openEventModal(d); });
+
+    document.getElementById('close-task-modal').addEventListener('click', closeTaskModal);
+    document.getElementById('cancel-task-modal').addEventListener('click', closeTaskModal);
+    document.getElementById('close-event-modal').addEventListener('click', closeEventModal);
+    document.getElementById('cancel-event-modal').addEventListener('click', closeEventModal);
+    document.getElementById('close-class-modal').addEventListener('click', closeClassModal);
+    document.getElementById('cancel-class-modal').addEventListener('click', closeClassModal);
+    document.getElementById('close-day-modal').addEventListener('click', closeDayModal);
+    document.getElementById('cancel-day-modal').addEventListener('click', closeDayModal);
+    document.getElementById('task-date').addEventListener('change', updateTaskDateHint);
+
+    document.getElementById('theme-toggle-desktop').addEventListener('click', toggleTheme);
+    document.getElementById('theme-toggle-mobile').addEventListener('click', toggleTheme);
+    document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
+    document.getElementById('confirm-ok-btn').addEventListener('click', () => { if (typeof confirmCallback === 'function') confirmCallback(); closeConfirm(); });
+
+    document.getElementById('clear-completed-btn').addEventListener('click', () => {
+      const count = state.tasks.filter(t => t.done).length;
+      if (!count) { showToast('لا توجد مهام مكتملة'); return; }
+      openConfirm('حذف المهام المكتملة', `سيتم حذف ${count} مهمة مكتملة.`, () => {
+        state.tasks = state.tasks.filter(t => !t.done); saveState(); renderAll(); showToast('تم الحذف');
+      });
+    });
+
+    ['filter-search', 'filter-status', 'filter-daytype', 'filter-category'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderTasks);
+      document.getElementById(id).addEventListener('change', renderTasks);
+    });
+
+    document.getElementById('cal-prev-btn').addEventListener('click', () => { calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } renderCalendar(); lucide.createIcons(); });
+    document.getElementById('cal-next-btn').addEventListener('click', () => { calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } renderCalendar(); lucide.createIcons(); });
+    document.getElementById('cal-today-btn').addEventListener('click', () => { const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth(); renderCalendar(); lucide.createIcons(); });
+
+    document.getElementById('profile-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.profile.name = document.getElementById('setting-name').value.trim();
+      state.profile.role = document.getElementById('setting-role').value.trim();
+      saveState(); renderAll(); showToast('تم حفظ بياناتك');
+    });
+
+    document.getElementById('export-json-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = `munazzimi-backup-${toISODate(new Date())}.json`;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      showToast('تم تصدير النسخة');
+    });
+
+    document.getElementById('import-json-input').addEventListener('change', (e) => {
+      const file = e.target.files?.[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(String(reader.result));
+          if (!data.cycle || !Array.isArray(data.events)) { showToast('صيغة الملف غير صحيحة'); return; }
+          state = data; saveState(); applyTheme(); renderAll(); showToast('تم استيراد البيانات');
+        } catch (err) { showToast('تعذّر قراءة الملف'); }
+      };
+      reader.readAsText(file); e.target.value = '';
+    });
+
+    document.getElementById('reset-demo-btn').addEventListener('click', () => {
+      openConfirm('إعادة الضبط', 'سيتم إعادة ضبط البيانات للإعداد الأساسي (مع إبقاء يومي التخرج 29/12 و 30/1). متأكد؟', () => {
+        const theme = state.theme; state = createDefaultState(); state.theme = theme;
+        saveState(); renderAll(); showToast('تمت إعادة الضبط');
+      });
+    });
+
+    applyTheme();
+    renderAll();
+    setInterval(updateClockAndBanner, 30000);
+  </script>
+</body>
+</html>
